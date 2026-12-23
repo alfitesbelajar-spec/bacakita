@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8f7f4">
+<title>BacaKita — Belajar Membaca</title>
+<style>
+:root{--bg:#f8f7f4;--paper:#fff;--ink:#292b29;--muted:#858780;--line:#e9e8e2;--green:#477a65;--green-dark:#35634f;--soft:#eaf0eb;--gold:#d9a66f;--danger:#a94b46;--blue:#3a5a8a;--radius:18px;--shadow:0 8px 28px rgba(35,45,37,.045)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #a9c8b4;outline-offset:3px}
+.app{min-height:100vh}
+.top{height:72px;border-bottom:1px solid var(--line);background:rgba(248,247,244,.92);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1160px)/2));position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:-.5px}
+.brandmark{width:35px;height:35px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:22px}
+.topright{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:700}
+.shell{max-width:1160px;margin:auto;padding:36px 24px 70px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:34px}
+.side{position:sticky;top:100px;height:max-content}
+.navlabel{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#a0a198;font-weight:700;margin:0 0 12px 12px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#6f736c;padding:12px;border-radius:12px;text-align:left;margin:3px 0;font-weight:600;transition:.15s}
+.nav.active,.nav:hover{background:var(--soft);color:var(--green)}
+.nav .ico{width:20px;text-align:center;font-size:17px}
+.side-note{margin-top:28px;padding:17px;background:#f0eee7;border-radius:15px;color:#686a61;font-size:12px}
+.main{min-width:0}
+.eyebrow{color:var(--green);font-size:12px;font-weight:750;letter-spacing:1.1px;text-transform:uppercase}
+.h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.4px;line-height:1.2;margin:7px 0 8px;font-weight:750}
+.sub{color:var(--muted);margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}
+.hero-copy{max-width:570px}
+.hero-art{width:135px;height:135px;border-radius:38px;background:linear-gradient(135deg,#e9eee7,#d9e4da);display:grid;place-items:center;font-size:64px;flex:none;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:650;transition:.18s}
+.primary{background:var(--green);color:#fff}
+.primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+.secondary{background:#f1f1ed;color:#555a52}
+.ghost{background:transparent;border:1px solid var(--line);color:#62665e}
+.ghost:hover{border-color:var(--green);color:var(--green)}
+.small{padding:8px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stat{padding:18px;border:1px solid var(--line);border-radius:15px;background:#fff;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;right:-15px;top:-15px;width:60px;height:60px;border-radius:50%;background:var(--soft);opacity:.5}
+.stat strong{display:block;font-size:25px;letter-spacing:-.7px;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--muted);position:relative;z-index:1}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
+.sectionhead h2{font-size:19px;margin:0;letter-spacing:-.4px}
+.progress{height:8px;border-radius:20px;background:#eeeee9;overflow:hidden}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#6ba58a);border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.levelgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.level{border:1px solid var(--line);border-radius:16px;padding:19px;background:#fff;cursor:pointer;transition:.2s}
+.level:hover{border-color:#b9cdbf;transform:translateY(-2px);box-shadow:var(--shadow)}
+.leveltop{display:flex;justify-content:space-between;align-items:center}
+.levelnum{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:800}
+.level h3{font-size:16px;margin:13px 0 3px}
+.level p{font-size:12px;color:var(--muted);margin:0 0 15px}
+.level small{color:var(--muted);font-size:11px}
+.lessonlist{display:grid;gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;cursor:pointer;transition:.15s}
+.lesson:hover{border-color:#b9cdbf;background:#fbfdfb}
+.lesson-icon{width:42px;height:42px;border-radius:13px;background:#f2f0e9;display:grid;place-items:center;font-size:19px;flex:none}
+.lesson-info{flex:1;min-width:0}
+.lesson-info strong{display:block}
+.lesson-info small{color:var(--muted)}
+.pill{font-size:11px;background:var(--soft);color:var(--green);border-radius:20px;padding:5px 9px;font-weight:700;white-space:nowrap}
+.pill.done{background:#d6ebdd;color:#2f7a52}
+.practice{max-width:760px;margin:0 auto}
+.practice-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.question-card{text-align:center;padding:34px 24px;animation:cardIn .35s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.bigword{font-size:clamp(48px,10vw,76px);font-weight:800;letter-spacing:2px;line-height:1.2;margin:22px 0;color:#303b32;animation:popIn .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.bigword.emoji{font-size:clamp(70px,15vw,110px)}
+.passage{background:#fafaf8;border-left:4px solid var(--green);border-radius:10px;padding:16px 18px;margin:16px 0;text-align:left;font-size:16px;line-height:1.65;color:#303b32;white-space:pre-line}
+.hint{font-size:14px;color:var(--muted);margin:8px 0}
+.sound{width:54px;height:54px;border-radius:50%;border:0;background:var(--soft);color:var(--green);font-size:22px;margin:5px;transition:.15s}
+.sound:hover{background:#d6e4da;transform:scale(1.05)}
+.sound:active{transform:scale(.95)}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:22px}
+.choice{padding:17px;border:1px solid var(--line);border-radius:13px;background:white;font-weight:700;font-size:19px;color:var(--ink);transition:.15s;animation:cardIn .3s ease}
+.choice:hover:not(:disabled),.choice.selected{border-color:var(--green);background:var(--soft)}
+.choice:disabled{cursor:default;opacity:.7}
+.choice.correct{border-color:#7ca58a;background:#edf5ef;color:#35634f;animation:correctPop .4s ease}
+.choice.wrong{border-color:#d9a6a1;background:#fbefee;color:var(--danger);animation:shake .35s ease}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{padding:14px 16px;border-radius:13px;margin-top:18px;font-weight:600;font-size:14px;animation:cardIn .3s ease}
+.feedback.good{background:#edf5ef;color:#35634f}
+.feedback.try{background:#f7f1e7;color:#80613a}
+.feedback.neutral{background:#f1f1ed;color:#60645c}
+.explanation{background:#fff9e6;border-left:4px solid var(--gold);border-radius:10px;padding:11px 14px;margin-top:10px;font-size:13px;color:#6b5a3a;text-align:left;line-height:1.5}
+.answerbox{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.slot{min-width:54px;min-height:52px;border:1px dashed #bfc5bb;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:750;background:#fafaf8;padding:5px 10px;transition:.15s;cursor:pointer}
+.slot:hover:not(:disabled){background:var(--soft);border-color:var(--green)}
+.slot:disabled{cursor:default}
+.slot.filled{border-style:solid;border-color:var(--green);background:var(--soft)}
+.tiles{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.tile{border:1px solid #dfe2da;background:#fff;padding:12px 17px;border-radius:11px;font-weight:750;color:var(--green);transition:.15s;font-size:17px}
+.tile:hover:not(:disabled){background:var(--soft);border-color:var(--green);transform:translateY(-2px)}
+.tile:disabled{opacity:.35;cursor:default}
+.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);transition:.15s}
+.field:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(71,122,101,.15)}
+.barline{display:flex;align-items:center;gap:12px}
+.barline .progress{flex:1}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.login{max-width:460px;margin:8vh auto;animation:cardIn .4s ease}
+.login .brand{margin-bottom:30px}
+.login h1{font-size:30px;letter-spacing:-1px}
+.login .field{margin:18px 0 12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#303b32;color:#fff;padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:10;font-size:13px;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.mobile-nav{display:none}
+.mic-btn.listening{background:#f9e9e7;color:var(--danger);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(169,75,70,.4)}50%{box-shadow:0 0 0 12px rgba(169,75,70,0)}}
+.confetti-dot{position:fixed;top:-10px;width:10px;height:10px;pointer-events:none;z-index:1000}
+@keyframes confettiFall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(max-width:760px){
+  .top{padding:0 18px;height:62px}
+  .shell{padding:25px 17px 90px}
+  .layout{display:block}
+  .side{display:none}
+  .hero-art{width:85px;height:85px;font-size:42px;border-radius:25px}
+  .hero{align-items:flex-start}
+  .stats{gap:8px}
+  .stat{padding:13px}
+  .stat strong{font-size:21px}
+  .stat span{font-size:10px}
+  .levelgrid{grid-template-columns:1fr}
+  .panel{padding:19px}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:6;backdrop-filter:blur(12px)}
+  .mobile-nav button{border:0;background:transparent;color:#777;font-size:10px;display:grid;gap:2px;justify-items:center}
+  .mobile-nav button b{font-size:19px}
+  .mobile-nav button.active{color:var(--green)}
+  .choices{grid-template-columns:1fr 1fr}
+  .topright #topName{display:none}
+}
+@media(max-width:420px){
+  .hero-art{display:none}
+  .choices{grid-template-columns:1fr}
+  .question-card{padding:25px 15px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><span class="brandmark">B</span>BacaKita</div>
+  <div class="topright">
+    <span id="topName"></span>
+    <span class="avatar" id="avatar">B</span>
+    <button class="btn ghost small" id="logoutBtn">Keluar</button>
+  </div>
+</header>
+
+<main class="shell">
+
+<section id="loginScreen" class="login panel">
+  <div class="brand"><span class="brandmark">B</span>BacaKita</div>
+  <div class="eyebrow">Ruang belajar membaca</div>
+  <h1>Mulai dari satu huruf.</h1>
+  <p class="sub">Belajar membaca dengan tenang, bertahap, dan menyenangkan.</p>
+  <label for="username" style="display:block;margin-top:25px;font-weight:650;font-size:13px">Nama atau email</label>
+  <input id="username" class="field" maxlength="50" placeholder="Masukkan nama atau email" autocomplete="username">
+  <button class="btn primary" id="loginBtn" style="width:100%;padding:13px">Mulai belajar →</button>
+  <p class="muted" style="font-size:11px;margin-top:12px">Masuk tanpa password. Progres akan disimpan ke akun belajar.</p>
+  <div id="loginError" class="feedback try hidden"></div>
+</section>
+
+<section id="languageScreen" class="login panel hidden">
+  <div class="eyebrow">Satu langkah lagi</div>
+  <h1>Pilih bahasa belajar</h1>
+  <p class="sub">Kamu dapat mengganti pilihan ini nanti.</p>
+  <div style="display:grid;gap:12px;margin-top:24px">
+    <button class="btn ghost" data-lang="id-ID" style="padding:16px;font-size:15px">🇮🇩　Bahasa Indonesia</button>
+    <button class="btn ghost" data-lang="ms-MY" style="padding:16px;font-size:15px">🇲🇾　Bahasa Melayu</button>
+  </div>
+</section>
+
+<div id="appScreen" class="layout hidden">
+  <aside class="side">
+    <div class="navlabel">Menu belajar</div>
+    <button class="nav active" data-page="home"><span class="ico">⌂</span>Beranda</button>
+    <button class="nav" data-page="lessons"><span class="ico">▤</span>Materi belajar</button>
+    <button class="nav" data-page="progress"><span class="ico">◷</span>Progres saya</button>
+    <div class="side-note">Belajar sedikit demi sedikit setiap hari. Tidak perlu terburu-buru. 🌱</div>
+  </aside>
+
+  <div class="main">
+    <section id="homePage">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Perjalanan belajarmu</div>
+          <h1 class="h1" id="greeting">Selamat datang!</h1>
+          <p class="sub">Setiap huruf yang kamu kenal adalah kemajuan baru.</p>
+          <button class="btn primary" id="continueBtn" style="margin-top:19px">Lanjutkan belajar →</button>
+        </div>
+        <div class="hero-art">📖</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="statProgress">0%</strong><span>Progres keseluruhan</span></div>
+        <div class="stat"><strong id="statDone">0</strong><span>Materi selesai</span></div>
+        <div class="stat"><strong id="statAttempts">0</strong><span>Latihan dikerjakan</span></div>
+      </div>
+      <div class="sectionhead"><h2>Tahapan belajar</h2><span class="muted" style="font-size:12px">Dari dasar hingga lancar</span></div>
+      <div class="levelgrid" id="levelGrid"></div>
+      <div class="sectionhead"><h2>Rekomendasi berikutnya</h2></div>
+      <div id="recommendation" class="lessonlist"></div>
+    </section>
+
+    <section id="lessonsPage" class="hidden">
+      <div class="eyebrow">Perpustakaan belajar</div>
+      <h1 class="h1">Materi belajar</h1>
+      <p class="sub">Pilih materi sesuai tahapan yang sedang kamu pelajari.</p>
+      <div class="sectionhead">
+        <h2 id="lessonHeading">Semua materi</h2>
+        <select id="levelFilter" class="field" style="max-width:180px;padding:9px"></select>
+      </div>
+      <div id="allLessons" class="lessonlist"></div>
+    </section>
+
+    <section id="progressPage" class="hidden">
+      <div class="eyebrow">Perkembanganmu</div>
+      <h1 class="h1">Progres belajar</h1>
+      <p class="sub">Lihat hal-hal yang sudah kamu pelajari.</p>
+      <div class="panel" style="margin-top:22px">
+        <div class="barline">
+          <strong>Progres keseluruhan</strong>
+          <strong id="progressPercent" style="margin-left:auto">0%</strong>
+        </div>
+        <div class="progress" style="margin-top:12px"><i id="progressBar" style="width:0%"></i></div>
+        <div id="progressLevels" style="margin-top:22px"></div>
+      </div>
+      <div class="sectionhead"><h2>Riwayat latihan</h2></div>
+      <div id="history" class="lessonlist"></div>
+    </section>
+
+    <section id="practicePage" class="practice hidden">
+      <div class="practice-head">
+        <button class="btn ghost small" id="backLessons">← Kembali</button>
+        <span class="pill" id="practiceLevel">Level 1</span>
+      </div>
+      <div class="barline" style="margin-bottom:17px">
+        <div class="progress"><i id="questionBar" style="width:0%"></i></div>
+        <small class="muted" id="questionCount">1/1</small>
+      </div>
+      <div class="panel question-card">
+        <div class="eyebrow" id="exerciseType">KENALI HURUF</div>
+        <h2 id="questionTitle" style="font-size:20px;margin:8px 0">Dengarkan dan pilih jawaban</h2>
+        <div id="questionVisual" class="bigword">A a</div>
+        <div id="passageArea" class="hidden"></div>
+        <p class="hint" id="questionHint">Tekan tombol suara untuk mendengarkan.</p>
+        <button class="sound" id="audioBtn" aria-label="Dengarkan">🔊</button>
+        <div id="exerciseArea"></div>
+        <div id="feedback" aria-live="polite"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:20px">
+          <button class="btn primary hidden" id="nextBtn">Lanjut →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<nav class="mobile-nav">
+  <button data-page="home"><b>⌂</b>Beranda</button>
+  <button data-page="lessons"><b>▤</b>Materi</button>
+  <button data-page="progress"><b>◷</b>Progres</button>
+</nav>
+<div id="toast" class="toast hidden"></div>
+</div>
+
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbzEwtdXr3Hh-f92x0GpbgAMMMZSq5whEXEmk6cag_5Qq3gOvTzk5-_s1WJv8OwLsOQ/exec';
+
+const $=id=>document.getElementById(id);
+const state={userId:null,username:null,language:null,lessons:[],progress:null,completed:new Set(),attempts:0,current:null,questions:[],qIndex:0,sessionCorrect:0,history:[]};
+
+const levels=[
+  {id:1,name:'Huruf & fonik',desc:'Kenali bentuk dan bunyi huruf.',icon:'🔤'},
+  {id:2,name:'Suku kata',desc:'Gabungkan huruf menjadi bunyi.',icon:'🧩'},
+  {id:3,name:'Membaca kata',desc:'Rangkai suku kata menjadi kata.',icon:'📚'},
+  {id:4,name:'Kalimat pendek',desc:'Baca dan pahami kalimat sederhana.',icon:'💬'}
+];
+
+const EMOJI_MAP={
+  'rumah':'🏠','sekolah':'🏫','makanan':'🍽️','minuman':'🥤','buku':'📚',
+  'baju':'👕','bola':'⚽','kucing':'🐱','anjing':'🐶','mobil':'🚗',
+  'pohon':'🌳','bunga':'🌸','matahari':'☀️','bulan':'🌙','bintang':'⭐',
+  'air':'💧','nasi':'🍚','ayam':'🐔','ikan':'🐟','telur':'🥚',
+  'ibu':'👩','ayah':'👨','anak':'👶','guru':'👨‍🏫','teman':'👥',
+  'merah':'🔴','biru':'🔵','hijau':'🟢','kuning':'🟡','hitam':'⚫',
+  'satu':'1️⃣','dua':'2️⃣','tiga':'3️⃣','empat':'4️⃣','lima':'5️⃣',
+  'sepatu':'👟','topi':'🧢','kursi':'🪑','meja':'🪑','pintu':'🚪',
+  'jendela':'🪟','makan':'🍽️','minum':'🥤','tidur':'🛏️','lari':'🏃'
+};
+
+/* ================= ROBUST API ================= */
+async function api(action,params={},method='POST'){
+  let url=GAS_URL, opts;
+  if(method==='GET'){
+    url+='?'+new URLSearchParams({action,...params}).toString();
+    opts={method:'GET'};
+  }else{
+    opts={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...params})};
+  }
+  let res;
+  try{ res=await fetch(url,opts); }
+  catch(e){ throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'); }
+  const text=await res.text();
+  if(!text||!text.trim()) throw new Error('Server tidak memberikan respons. Pastikan Apps Script sudah di-deploy dengan akses "Anyone" dan URL berakhiran /exec.');
+  if(text.trim().startsWith('<')) throw new Error('Server mengembalikan halaman HTML, bukan data. Penyebab umum: (1) "Who has access" belum "Anyone", (2) URL masih /dev, (3) belum deploy versi terbaru.');
+  let json;
+  try{ json=JSON.parse(text); }
+  catch(e){ throw new Error('Respons tidak valid: '+text.slice(0,150)); }
+  if(!json.success) throw Error(json.error||'Permintaan gagal');
+  return json.data;
+}
+
+/* ================= HELPERS ================= */
+function show(id){['loginScreen','languageScreen','appScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function page(name){
+  ['homePage','lessonsPage','progressPage','practicePage'].forEach(x=>$(x).classList.toggle('hidden',x!==name+'Page'));
+  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
+  document.querySelectorAll('.mobile-nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));
+}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+function levelOf(l){let n=Number(l.level)||1;return Math.min(4,Math.max(1,n))}
+function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeCompleted(v){
+  if(!v)return[];
+  if(Array.isArray(v))return v;
+  return String(v).split(',').filter(Boolean);
+}
+function shuffle(arr){return arr.slice().sort(()=>Math.random()-.5)}
+
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('Browser belum mendukung audio.');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=state.language||'id-ID';
+  u.rate=.82;
+  const voices=speechSynthesis.getVoices();
+  const match=voices.find(v=>v.lang===u.lang)||voices.find(v=>v.lang.startsWith(u.lang.split('-')[0]));
+  if(match)u.voice=match;
+  speechSynthesis.speak(u);
+}
+
+let audioCtx=null;
+function playTone(freq,duration,type='sine'){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    osc.frequency.value=freq; osc.type=type;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(.08,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+    osc.start(); osc.stop(audioCtx.currentTime+duration);
+  }catch(e){}
+}
+function playCorrect(){playTone(880,.12);setTimeout(()=>playTone(1320,.15),100)}
+function playWrong(){playTone(180,.28,'sawtooth')}
+function celebrate(){
+  const colors=['#477a65','#d9a66f','#a94b46','#3a5a8a','#6ba58a'];
+  for(let i=0;i<40;i++){
+    const d=document.createElement('div');
+    d.className='confetti-dot';
+    d.style.left=Math.random()*100+'%';
+    d.style.background=colors[i%colors.length];
+    d.style.borderRadius=i%2?'50%':'2px';
+    d.style.animation=`confettiFall ${1.2+Math.random()*1.8}s linear forwards`;
+    d.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3800);
+  }
+}
+
+/* ================= UTIL: SIMILARITY + SYLLABLES ================= */
+function similarity(a,b){
+  a=String(a).toLowerCase().replace(/[^a-z\s\u00C0-\u024F]/g,'').trim();
+  b=String(b).toLowerCase().replace(/[^a-z\s\u00C0-\u024F]/g,'').trim();
+  if(!a||!b)return 0;
+  if(a===b)return 100;
+  const m=a.length,n=b.length;
+  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=0;i<=m;i++)dp[i][0]=i;
+  for(let j=0;j<=n;j++)dp[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return Math.round((1-dp[m][n]/Math.max(m,n))*100);
+}
+
+function splitSyllables(word){
+  word=String(word).toUpperCase().replace(/[^A-Z]/g,'');
+  if(word.length<=2)return[word];
+  const vowels='AEIOU';
+  const parts=[]; let start=0;
+  for(let i=1;i<word.length-1;i++){
+    const curr=word[i], next=word[i+1];
+    const after=word[i+2]||'';
+    if(vowels.includes(curr)&&!vowels.includes(next)&&vowels.includes(after)){
+      parts.push(word.slice(start,i+1));
+      start=i+1;
+    }
+  }
+  if(start<word.length)parts.push(word.slice(start));
+  return parts.filter(Boolean);
+}
+
+function pickWrongWords(lesson){
+  const target=String(lesson.word_or_sentence||'').toLowerCase().trim();
+  const level=levelOf(lesson);
+  if(level===1){
+    const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const t=target.toUpperCase()[0]||'A';
+    return shuffle(letters.filter(l=>l!==t)).slice(0,3).map(l=>l.toLowerCase());
+  }
+  if(level===2){
+    const syls=['BA','BI','BU','BE','BO','MA','MI','MU','ME','MO','PA','PI','PU','PE','PO','SA','SI','SU','SE','SO','KA','KI','KU','KE','KO','LA','LI','LU','LE','LO'];
+    return shuffle(syls.filter(s=>s.toLowerCase()!==target)).slice(0,3);
+  }
+  const pool=['rumah','sekolah','makanan','minuman','buku','baju','bola','mobil','pohon','bunga','kucing','anjing','meja','kursi','pintu','nasi','air','ibu','ayah','kakak','adik','teman','guru','matahari','bulan','bintang','merah','biru','hijau','kuning','sepatu','topi','roti','susu','teh','kopi'];
+  return shuffle(pool.filter(w=>w!==target)).slice(0,3);
+}
+
+/* ================= AUTO-GENERATE ================= */
+function defaultTypeForLevel(level){
+  return {1:'multiple_choice',2:'syllable_builder',3:'word_builder',4:'comprehension'}[level]||'multiple_choice';
+}
+
+function buildQuestionByType(type, lesson, target, upper, tts, wrong){
+  switch(type){
+    case 'multiple_choice':{
+      const opts=shuffle([upper,...wrong.map(w=>w.toUpperCase()).slice(0,3)]);
+      return {type:'multiple',label:'PILIHAN GANDA',title:'Pilih kata yang sesuai',visual:'?',tts,options:opts,answer:upper};
+    }
+    case 'audio_matching':{
+      const opts=shuffle([upper,...wrong.map(w=>w.toUpperCase()).slice(0,3)]);
+      return {type:'multiple',label:'COCOKKAN AUDIO',title:'Dengarkan suara, lalu pilih',visual:'🎧',tts,options:opts,answer:upper};
+    }
+    case 'image_matching':{
+      const emoji=EMOJI_MAP[target.toLowerCase()];
+      if(!emoji)return buildQuestionByType('multiple_choice',lesson,target,upper,tts,wrong);
+      const opts=shuffle([upper,...wrong.map(w=>w.toUpperCase()).slice(0,3)]);
+      return {type:'multiple',label:'COCOKKAN GAMBAR',title:'Pilih kata yang sesuai gambar',visual:emoji,isEmoji:true,tts,options:opts,answer:upper};
+    }
+    case 'comprehension':{
+      const clean=target.replace(/[^\p{L}\s]/gu,'');
+      const wc=clean.split(/\s+/).filter(Boolean).length;
+      if(wc<2)return buildQuestionByType('multiple_choice',lesson,target,upper,tts,wrong);
+      const wrongCounts=shuffle(['1','2','3','4','5','6'].filter(x=>x!==String(wc))).slice(0,3);
+      return {type:'multiple',label:'PAHAMI KALIMAT',title:'Berapa kata dalam kalimat ini?',visual:target,options:shuffle([String(wc),...wrongCounts]),answer:String(wc)};
+    }
+    case 'read_aloud':{
+      return {type:'read',label:'BACA LANTANG',title:'Ucapkan dengan jelas',visual:target,tts,answer:target,hint:'Tekan tombol mikrofon dan ucapkan dengan lantang.'};
+    }
+    case 'syllable_builder':{
+      if(target.includes(' ')){
+        const words=target.split(/\s+/).filter(Boolean);
+        return {type:'builder',label:'SUSUN KALIMAT',title:'Susun kata menjadi kalimat',visual:'?',tts,chunks:shuffle(words),separator:' ',answer:target};
+      }
+      const syls=splitSyllables(target);
+      if(syls.length<2)return null;
+      return {type:'builder',label:'SUSUN SUKU KATA',title:'Susun suku kata menjadi kata',visual:'?',tts,chunks:shuffle(syls),separator:'',answer:upper};
+    }
+    case 'word_builder':{
+      if(target.includes(' ')){
+        const words=target.split(/\s+/).filter(Boolean);
+        return {type:'builder',label:'SUSUN KALIMAT',title:'Susun kata menjadi kalimat',visual:'?',tts,chunks:shuffle(words),separator:' ',answer:target};
+      }
+      const letters=upper.replace(/[^A-Z]/g,'').split('');
+      if(letters.length<3){
+        const syls=splitSyllables(target);
+        if(syls.length>=2)return {type:'builder',label:'SUSUN SUKU KATA',title:'Susun suku kata menjadi kata',visual:'?',tts,chunks:shuffle(syls),separator:'',answer:upper};
+        return null;
+      }
+      if(letters.length>6){
+        const syls=splitSyllables(target);
+        if(syls.length>=2)return {type:'builder',label:'SUSUN KATA',title:'Susun bagian kata menjadi kata',visual:'?',tts,chunks:shuffle(syls),separator:'',answer:upper};
+      }
+      return {type:'builder',label:'SUSUN HURUF',title:'Susun huruf menjadi kata',visual:'?',tts,chunks:shuffle(letters),separator:'',answer:upper};
+    }
+    case 'sentence_builder':{
+      const words=target.split(/\s+/).filter(Boolean);
+      if(words.length<2)return buildQuestionByType('word_builder',lesson,target,upper,tts,wrong);
+      return {type:'builder',label:'SUSUN KALIMAT',title:'Susun kata menjadi kalimat',visual:'?',tts,chunks:shuffle(words),separator:' ',answer:target};
+    }
+    default:return null;
+  }
+}
+
+function autoGenerateQuestions(lesson){
+  const target=String(lesson.word_or_sentence||'').trim();
+  if(!target)return[];
+  const upper=target.toUpperCase();
+  const tts=lesson.tts_text||target;
+  const level=levelOf(lesson);
+  const primary=lesson.exercise_type||defaultTypeForLevel(level);
+  const wrong=pickWrongWords(lesson);
+  const questions=[];
+  const addedTypes=new Set();
+
+  const tryAdd=(type)=>{
+    if(!type||addedTypes.has(type))return;
+    addedTypes.add(type);
+    const q=buildQuestionByType(type,lesson,target,upper,tts,wrong);
+    if(q)questions.push(q);
+  };
+
+  tryAdd(primary);
+  const variety={1:['multiple_choice','audio_matching','read_aloud'],2:['syllable_builder','multiple_choice','audio_matching','read_aloud'],3:['word_builder','image_matching','read_aloud','multiple_choice','syllable_builder'],4:['sentence_builder','comprehension','read_aloud','multiple_choice']};
+  (variety[level]||variety[3]).forEach(tryAdd);
+
+  let safety=0;
+  while(questions.length<3 && safety<6){
+    safety++;
+    const q=buildQuestionByType('multiple_choice',lesson,target,upper,tts,pickWrongWords(lesson));
+    if(!q)break;
+    questions.push(q);
+  }
+  return questions.slice(0,5);
+}
+
+/* ================= ENRICH CUSTOM QUESTION ================= */
+function enrichQuestion(q, lesson){
+  const typeMap={multiple_choice:'multiple',audio_matching:'multiple',image_matching:'multiple',comprehension:'multiple',read_aloud:'read',syllable_builder:'builder',word_builder:'builder',sentence_builder:'builder'};
+  const labelMap={multiple_choice:'PILIHAN GANDA',audio_matching:'COCOKKAN AUDIO',image_matching:'COCOKKAN GAMBAR',comprehension:'PAHAMI BACAAN',read_aloud:'BACA LANTANG',syllable_builder:'SUSUN SUKU KATA',word_builder:'SUSUN HURUF',sentence_builder:'SUSUN KALIMAT'};
+  const exType=q.exercise_type||q.type||'multiple_choice';
+  const ftype=typeMap[exType]||'multiple';
+  const target=String(lesson.word_or_sentence||'').trim();
+  const upper=target.toUpperCase();
+
+  const result={
+    type:ftype,
+    label:q.label||labelMap[exType]||'LATIHAN',
+    title:q.question||q.title||'Pilih jawaban yang benar',
+    visual:q.visual||'?',
+    tts:q.audio_text||q.tts||lesson.tts_text||target,
+    answer:q.answer||(ftype==='builder'?target:upper),
+    hint:q.hint||'',
+    explanation:q.explanation||'',
+    passage:q.passage||'',
+    question:q.question||''
+  };
+
+  if(ftype==='multiple'){
+    result.options=q.options||[];
+    if(!result.options.length && result.answer)result.options=[result.answer];
+    result.isEmoji=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(q.visual||'');
+  }else if(ftype==='builder'){
+    if(q.chunks && q.chunks.length){ result.chunks=q.chunks.slice(); }
+    else{
+      const ans=result.answer;
+      if(exType==='word_builder'){
+        const letters=ans.replace(/[^A-Za-z]/g,'').toUpperCase().split('');
+        result.chunks=letters.length>6?splitSyllables(ans):letters;
+      }else if(exType==='syllable_builder'){
+        result.chunks=splitSyllables(ans);
+      }else{
+        result.chunks=ans.split(/\s+/).filter(Boolean);
+      }
+      if(!result.chunks||result.chunks.length<2)result.chunks=ans.split(/\s+/).filter(Boolean);
+      if(!result.chunks||result.chunks.length<2)return null;
+    }
+    result.separator=q.separator!==undefined?q.separator:(exType==='sentence_builder'?' ':'');
+  }else if(ftype==='read'){
+    result.threshold=q.threshold||65;
+  }
+
+  if(exType==='comprehension' && !result.passage){
+    result.passage=target;
+  }
+  return result;
+}
+
+/* Main: get questions for a lesson */
+function makeQuestions(lesson){
+  if(lesson.questions_json){
+    try{
+      const raw=typeof lesson.questions_json==='string'?JSON.parse(lesson.questions_json):lesson.questions_json;
+      if(Array.isArray(raw)&&raw.length){
+        const out=[];
+        raw.forEach(q=>{
+          if(!q)return;
+          const e=enrichQuestion(q,lesson);
+          if(e)out.push(e);
+        });
+        if(out.length)return out;
+      }
+    }catch(e){ console.warn('questions_json invalid:',e); }
+  }
+  return autoGenerateQuestions(lesson);
+}
+
+/* ================= LOGIN ================= */
+async function login(){
+  const username=$('username').value.trim();
+  const errBox=$('loginError');
+  errBox.classList.add('hidden');
+  if(!username){
+    errBox.textContent='Masukkan nama terlebih dahulu.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  const b=$('loginBtn');
+  b.disabled=true; b.textContent='Memuat...';
+  try{
+    let r=await api('getUser',{username},'GET');
+    if(!r.exists){
+      r=await api('createUser',{username,language:''});
+      state.userId=r.user.user_id; state.username=r.user.username;
+      state.language=null; state.progress=null; state.completed=new Set();
+    }else{
+      state.userId=r.user.user_id; state.username=r.user.username;
+      state.progress=r.progress;
+      state.completed=new Set(normalizeCompleted(r.progress?.completed_lesson_ids));
+      state.language=r.user.preferred_language||null;
+    }
+    localStorage.setItem('bk_user',JSON.stringify({userId:state.userId,username:state.username}));
+    $('topName').textContent=state.username;
+    $('avatar').textContent=state.username[0].toUpperCase();
+    if(state.language)await loadLessons();
+    else show('languageScreen');
+  }catch(e){
+    errBox.textContent='Gagal terhubung: '+e.message;
+    errBox.classList.remove('hidden');
+  }finally{
+    b.disabled=false; b.textContent='Mulai belajar →';
+  }
+}
+
+async function chooseLanguage(lang){
+  state.language=lang;
+  try{ await api('setUserLanguage',{user_id:state.userId,language:lang}); }
+  catch(e){ console.warn(e); }
+  await loadLessons();
+}
+
+function localSeed(lang){
+  lang=lang||'id-ID';
+  return [
+    {lesson_id:'demo-a',level:1,title:'Mengenal huruf A',word_or_sentence:'A',tts_text:'a',exercise_type:'multiple_choice',language:lang,questions_json:''},
+    {lesson_id:'demo-b',level:1,title:'Mengenal huruf B',word_or_sentence:'B',tts_text:'be',exercise_type:'multiple_choice',language:lang,questions_json:''},
+    {lesson_id:'demo-ba',level:2,title:'Suku kata BA',word_or_sentence:'BA',tts_text:'ba',exercise_type:'syllable_builder',language:lang,questions_json:''},
+    {lesson_id:'demo-baju',level:2,title:'Menyusun BAJU',word_or_sentence:'BAJU',tts_text:'baju',exercise_type:'syllable_builder',language:lang,questions_json:''},
+    {lesson_id:'demo-buku',level:3,title:'Membaca kata BUKU',word_or_sentence:'BUKU',tts_text:'buku',exercise_type:'word_builder',language:lang,questions_json:''},
+    {lesson_id:'demo-rumah',level:3,title:'Kata RUMAH',word_or_sentence:'RUMAH',tts_text:'rumah',exercise_type:'image_matching',language:lang,questions_json:''},
+    {lesson_id:'demo-sepatu',level:3,title:'Baca lantang: SEPATU',word_or_sentence:'SEPATU',tts_text:'sepatu',exercise_type:'read_aloud',language:lang,questions_json:''},
+    {lesson_id:'demo-sentence',level:4,title:'Ibu makan nasi',word_or_sentence:'Ibu makan nasi.',tts_text:'Ibu makan nasi.',exercise_type:'sentence_builder',language:lang,questions_json:''},
+    {lesson_id:'demo-compre',level:4,title:'Pemahaman: Ayah membaca buku.',word_or_sentence:'Ayah membaca buku.',tts_text:'Ayah membaca buku.',exercise_type:'comprehension',language:lang,questions_json:''}
+  ];
+}
+
+async function loadLessons(){
+  try{
+    state.lessons=await api('getLessons',{language:state.language},'GET');
+    if(!state.lessons.length)state.lessons=localSeed(state.language);
+  }catch(e){
+    state.lessons=localSeed(state.language);
+    toast('Mode contoh aktif: '+e.message);
+  }
+  renderAll();
+  show('appScreen');
+  page('home');
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  const done=state.completed.size;
+  const total=state.lessons.length;
+  const pct=total?Math.round(done/total*100):0;
+  $('greeting').textContent='Halo, '+state.username+'!';
+  $('statProgress').textContent=pct+'%';
+  $('statDone').textContent=done;
+  $('statAttempts').textContent=state.attempts;
+  $('progressPercent').textContent=pct+'%';
+  $('progressBar').style.width=pct+'%';
+
+  $('levelGrid').innerHTML=levels.map(v=>{
+    const ls=state.lessons.filter(l=>levelOf(l)===v.id);
+    const d=ls.filter(l=>state.completed.has(l.lesson_id)).length;
+    const p=ls.length?Math.round(d/ls.length*100):0;
+    return `<article class="level" data-level="${v.id}">
+      <div class="leveltop"><span class="levelnum">${v.icon}</span><span class="pill ${p===100?'done':''}">${p}%</span></div>
+      <h3>${v.id}. ${v.name}</h3>
+      <p>${v.desc}</p>
+      <div class="progress"><i style="width:${p}%"></i></div>
+      <small>${d} dari ${ls.length} materi selesai</small>
+    </article>`;
+  }).join('');
+  document.querySelectorAll('.level').forEach(el=>el.onclick=()=>openLevel(+el.dataset.level));
+
+  const next=state.lessons.find(l=>!state.completed.has(l.lesson_id))||state.lessons[0];
+  $('recommendation').innerHTML=next?lessonHTML(next):'<div class="empty">Belum ada materi tersedia.</div>';
+  if(next){
+    const rec=$('recommendation').querySelector('.lesson');
+    if(rec)rec.onclick=()=>startLesson(next);
+  }
+  if(next)$('continueBtn').onclick=()=>startLesson(next);
+
+  $('levelFilter').innerHTML='<option value="all">Semua level</option>'+levels.map(x=>`<option value="${x.id}">Level ${x.id}</option>`).join('');
+  renderLessonList();
+
+  $('progressLevels').innerHTML=levels.map(v=>{
+    const ls=state.lessons.filter(l=>levelOf(l)===v.id);
+    const d=ls.filter(l=>state.completed.has(l.lesson_id)).length;
+    const p=ls.length?Math.round(d/ls.length*100):0;
+    return `<div style="margin-bottom:18px">
+      <div class="barline"><b>${v.name}</b><small class="muted" style="margin-left:auto">${d}/${ls.length}</small></div>
+      <div class="progress" style="margin-top:8px"><i style="width:${p}%"></i></div>
+    </div>`;
+  }).join('');
+
+  $('history').innerHTML=state.history.length
+    ?state.history.slice(-8).reverse().map(h=>`<div class="lesson">
+        <div class="lesson-icon">${h.correct?'✓':'↻'}</div>
+        <div class="lesson-info"><strong>${safeText(h.title)}</strong><small>${h.correct?'Jawaban benar':'Sudah dicoba'} · ${h.time}</small></div>
+      </div>`).join('')
+    :'<div class="empty">Aktivitas belajarmu akan muncul di sini.</div>';
+}
+
+function lessonHTML(l){
+  const icons=['🔤','🧩','📚','💬'];
+  const done=state.completed.has(l.lesson_id);
+  const qCount=getQuestionCountLabel(l);
+  return `<div class="lesson" data-id="${safeText(l.lesson_id)}">
+    <div class="lesson-icon">${icons[levelOf(l)-1]}</div>
+    <div class="lesson-info">
+      <strong>${safeText(l.title)}</strong>
+      <small>Level ${levelOf(l)} · ${safeText(l.word_or_sentence)} · ${qCount}</small>
+    </div>
+    <span class="pill ${done?'done':''}">${done?'✓ Selesai':'Mulai'}</span>
+  </div>`;
+}
+
+function getQuestionCountLabel(l){
+  if(l.questions_json){
+    try{
+      const arr=typeof l.questions_json==='string'?JSON.parse(l.questions_json):l.questions_json;
+      if(Array.isArray(arr)&&arr.length)return arr.length+' soal';
+    }catch(e){}
+  }
+  return '3 soal';
+}
+
+function renderLessonList(){
+  const f=$('levelFilter').value||'all';
+  const arr=state.lessons.filter(l=>f==='all'||levelOf(l)===+f);
+  $('allLessons').innerHTML=arr.map(lessonHTML).join('')||'<div class="empty">Belum ada materi pada level ini.</div>';
+  document.querySelectorAll('#allLessons .lesson').forEach(el=>{
+    el.onclick=()=>startLesson(state.lessons.find(l=>l.lesson_id===el.dataset.id));
+  });
+}
+
+function openLevel(n){
+  $('levelFilter').value=String(n);
+  renderLessonList();
+  page('lessons');
+  $('lessonHeading').textContent=levels[n-1].name;
+}
+
+/* ================= PRACTICE ================= */
+function startLesson(l){
+  state.current=l;
+  state.questions=makeQuestions(l);
+  state.qIndex=0;
+  state.sessionCorrect=0;
+  page('practice');
+  $('practiceLevel').textContent='Level '+levelOf(l)+' · '+l.title;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=state.questions[state.qIndex];
+  $('questionBar').style.width=(state.qIndex/state.questions.length*100)+'%';
+  $('questionCount').textContent=(state.qIndex+1)+'/'+state.questions.length;
+  $('exerciseType').textContent=q.label;
+  $('questionTitle').textContent=q.title;
+
+  if(q.passage){
+    $('questionVisual').classList.add('hidden');
+    $('passageArea').innerHTML=`<div class="passage">${safeText(q.passage)}</div>`;
+    $('passageArea').classList.remove('hidden');
+  }else{
+    $('passageArea').classList.add('hidden');
+    $('questionVisual').classList.remove('hidden');
+    $('questionVisual').textContent=q.visual;
+    $('questionVisual').classList.toggle('emoji',!!q.isEmoji);
+  }
+
+  $('questionHint').textContent=q.hint||(q.tts?'Tekan tombol suara untuk mendengarkan.':'');
+  $('audioBtn').classList.toggle('hidden',!q.tts);
+  $('audioBtn').onclick=()=>{if(q.tts)speak(q.tts)};
+  $('feedback').innerHTML='';
+  $('nextBtn').classList.add('hidden');
+  $('nextBtn').textContent='Lanjut →';
+  $('nextBtn').onclick=nextQuestion;
+
+  const area=$('exerciseArea');
+  area.innerHTML='';
+
+  if(q.type==='multiple'){
+    area.innerHTML='<div class="choices">'+q.options.map(o=>`<button class="choice" data-answer="${safeText(o)}">${safeText(o)}</button>`).join('')+'</div>';
+    area.querySelectorAll('.choice').forEach(b=>b.onclick=()=>checkAnswer(b.dataset.answer,q,b));
+  }else if(q.type==='builder'){
+    renderBuilder(q);
+  }else if(q.type==='read'){
+    area.innerHTML=`<button class="btn primary mic-btn" id="readMic" style="padding:16px 28px;font-size:15px">🎤 Mulai Membaca</button>
+      <p class="hint" style="margin-top:12px">Tekan tombol dan ucapkan dengan lantang.</p>`;
+    $('readMic').onclick=()=>startReadAloud(q);
+  }
+}
+
+function renderBuilder(q){
+  const area=$('exerciseArea');
+  const chunks=shuffle(q.chunks);
+  let chosen=new Array(chunks.length).fill(null);
+  const used=new Set();
+
+  function draw(){
+    const slotsHTML=chosen.map((c,i)=>`<button class="slot ${c!==null?'filled':''}" data-slot="${i}">${c!==null?chunks[c]:'·'}</button>`).join('');
+    const tilesHTML=chunks.map((v,i)=>`<button class="tile" data-tile="${i}" ${used.has(i)?'disabled':''}>${v}</button>`).join('');
+    area.innerHTML=`<div class="answerbox">${slotsHTML}</div><div class="tiles">${tilesHTML}</div>`;
+
+    area.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{
+      const ti=+b.dataset.tile;
+      if(used.has(ti))return;
+      const slot=chosen.findIndex(x=>x===null);
+      if(slot===-1)return;
+      chosen[slot]=ti;
+      used.add(ti);
+      draw();
+      if(used.size===chunks.length){
+        const userAnswer=chosen.map(i=>chunks[i]).join(q.separator||'');
+        checkAnswer(userAnswer,q,null);
+      }
+    });
+    area.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
+      const si=+b.dataset.slot;
+      if(chosen[si]!==null){
+        used.delete(chosen[si]);
+        chosen[si]=null;
+        draw();
+      }
+    });
+  }
+  draw();
+}
+
+function startReadAloud(q){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    $('feedback').innerHTML='<div class="feedback neutral">Browser tidak mendukung pengenalan suara. Kamu bisa menandai latihan ini selesai.</div>';
+    $('nextBtn').classList.remove('hidden');
+    return;
+  }
+  const rec=new SR();
+  rec.lang=state.language||'id-ID';
+  rec.interimResults=false;
+  rec.maxAlternatives=1;
+  const micBtn=$('readMic');
+  micBtn.disabled=true;
+  micBtn.classList.add('listening');
+  micBtn.textContent='🎤 Mendengarkan...';
+
+  rec.onresult=e=>{
+    const heard=e.results[0][0].transcript;
+    const score=similarity(heard,q.answer);
+    const cleanLen=String(q.answer).replace(/\s/g,'').length;
+    const defaultThreshold=cleanLen<=2?50:cleanLen<=5?60:70;
+    const threshold=q.threshold||defaultThreshold;
+    const passed=score>=threshold;
+    checkAnswer(q.answer,q,null,passed,`Terdengar: "${heard}" · Kemiripan ${score}% (ambang ${threshold}%)`);
+    micBtn.classList.remove('listening');
+  };
+  rec.onerror=e=>{
+    micBtn.disabled=false;
+    micBtn.classList.remove('listening');
+    micBtn.textContent='🎤 Mulai Membaca';
+    if(e.error==='not-allowed'){
+      $('feedback').innerHTML='<div class="feedback try">Izin mikrofon ditolak. Aktifkan di pengaturan browser.</div>';
+    }else if(e.error==='no-speech'){
+      $('feedback').innerHTML='<div class="feedback try">Tidak ada suara terdeteksi. Coba lagi.</div>';
+    }else{
+      $('feedback').innerHTML='<div class="feedback try">Mikrofon tidak dapat digunakan. Kamu bisa menandai selesai.</div>';
+      $('nextBtn').classList.remove('hidden');
+    }
+  };
+  rec.onend=()=>micBtn.classList.remove('listening');
+  rec.start();
+}
+
+function checkAnswer(value,q,button,forced,extra=''){
+  const correct=forced!==undefined?forced:String(value).toUpperCase().trim()===String(q.answer).toUpperCase().trim();
+
+  document.querySelectorAll('.choice, .tile, .slot').forEach(b=>b.disabled=true);
+  if(q.options){
+    document.querySelectorAll('.choice').forEach(b=>{
+      if(String(b.dataset.answer).toUpperCase()===String(q.answer).toUpperCase())b.classList.add('correct');
+    });
+  }
+  if(button && !correct)button.classList.add('wrong');
+
+  if(correct){state.sessionCorrect++;playCorrect();}else{playWrong();}
+
+  const explain=q.explanation?`<div class="explanation">💡 ${safeText(q.explanation)}</div>`:'';
+  $('feedback').innerHTML=`<div class="feedback ${correct?'good':'try'}">${correct?'✓ Hebat! Jawaban kamu benar.':'Belum tepat, tidak apa-apa. Coba ingat kembali materinya.'}${extra?'<br><small>'+safeText(extra)+'</small>':''}</div>${explain}`;
+  $('nextBtn').classList.remove('hidden');
+  state.attempts++;
+  $('statAttempts').textContent=state.attempts;
+}
+
+async function nextQuestion(){
+  state.qIndex++;
+  if(state.qIndex<state.questions.length){renderQuestion();return}
+
+  const passed=state.sessionCorrect>=Math.ceil(state.questions.length*0.5);
+  const l=state.current;
+  const score=Math.round(state.sessionCorrect/state.questions.length*100);
+  state.history.push({title:l.title,correct:passed,time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+
+  try{ await api('saveAttempt',{user_id:state.userId,lesson_id:l.lesson_id,spoken_text:l.word_or_sentence,score,passed}); }
+  catch(e){ console.warn('saveAttempt:',e); }
+
+  if(passed){
+    state.completed.add(l.lesson_id);
+    try{
+      const pr=await api('updateProgress',{user_id:state.userId,lesson_id:l.lesson_id,level:l.level,passed:true});
+      state.progress=pr;
+      if(pr){
+        state.completed=new Set(normalizeCompleted(pr.completed_lesson_ids));
+        if(Number(pr.current_level)>levelOf(l)){
+          celebrate();
+          toast('🎉 Level selesai! Lanjut ke level '+pr.current_level);
+        }
+      }
+    }catch(e){ console.warn('updateProgress:',e); }
+  }
+
+  $('questionBar').style.width='100%';
+  $('questionCount').textContent=state.questions.length+'/'+state.questions.length;
+  $('questionVisual').classList.remove('hidden');
+  $('questionVisual').classList.remove('emoji');
+  $('questionVisual').textContent=passed?'🎉':'🌱';
+  $('passageArea').classList.add('hidden');
+  $('exerciseType').textContent='SESI SELESAI';
+  $('questionTitle').textContent=passed?'Kamu berhasil menyelesaikan latihan!':'Terus berlatih, kamu pasti bisa!';
+  $('questionHint').textContent=`${state.sessionCorrect} dari ${state.questions.length} aktivitas benar.`;
+  $('audioBtn').classList.add('hidden');
+  $('exerciseArea').innerHTML='<button class="btn ghost" id="retryBtn">↻ Ulangi latihan</button>';
+  $('retryBtn').onclick=()=>startLesson(l);
+  $('feedback').innerHTML=`<div class="feedback ${passed?'good':'try'}">${passed?'Progres belajarmu sudah diperbarui.':'Coba ulangi sekali lagi agar semakin paham.'}</div>`;
+  $('nextBtn').textContent='Kembali ke materi';
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').onclick=()=>{renderAll();page('lessons')};
+  renderAll();
+}
+
+/* ================= EVENTS ================= */
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>chooseLanguage(b.dataset.lang));
+$('loginBtn').onclick=login;
+$('username').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+document.querySelectorAll('.nav,.mobile-nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+$('levelFilter').onchange=renderLessonList;
+$('backLessons').onclick=()=>{renderAll();page('lessons')};
+$('logoutBtn').onclick=()=>{
+  localStorage.removeItem('bk_user');
+  state.userId=null;state.username=null;state.language=null;
+  state.completed=new Set();state.history=[];state.attempts=0;
+  $('topName').textContent='';$('avatar').textContent='B';
+  show('loginScreen');
+};
+
+/* ================= INIT ================= */
+(async function init(){
+  if('speechSynthesis' in window)speechSynthesis.getVoices();
+  const saved=localStorage.getItem('bk_user');
+  if(!saved)return;
+  try{
+    const u=JSON.parse(saved);
+    state.userId=u.userId; state.username=u.username;
+    const r=await api('getUser',{username:u.username},'GET');
+    if(!r.exists)throw Error('User tidak ditemukan');
+    state.progress=r.progress;
+    state.completed=new Set(normalizeCompleted(r.progress?.completed_lesson_ids));
+    state.language=r.user.preferred_language||null;
+    $('topName').textContent=state.username;
+    $('avatar').textContent=state.username[0].toUpperCase();
+    if(state.language)await loadLessons();
+    else show('languageScreen');
+  }catch(e){
+    console.warn('Init:',e);
+    localStorage.removeItem('bk_user');
+    show('loginScreen');
+  }
+})();
+</script>
+</body>
+</html>

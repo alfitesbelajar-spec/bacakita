@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7f4">
+<title>BacaKita — Admin</title>
+<style>
+:root{--bg:#f8f7f4;--paper:#fff;--ink:#292b29;--muted:#858780;--line:#e9e8e2;--green:#477a65;--soft:#eaf0eb;--red:#a94b46;--gold:#d9a66f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1200px;margin:auto;padding:32px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.mark{width:36px;height:36px;border-radius:12px;background:var(--green);color:white;display:grid;place-items:center;font:700 23px Georgia,serif}
+.login{max-width:430px;margin:10vh auto;background:#fff;border:1px solid var(--line);padding:30px;border-radius:20px;box-shadow:0 12px 40px rgba(35,45,37,.06)}
+.login h1{font-size:27px;letter-spacing:-.8px;margin:18px 0 6px}
+.muted{color:var(--muted)}
+.field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:5px 0 13px;transition:.15s}
+.field:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(71,122,101,.15)}
+textarea.field{min-height:80px;resize:vertical;font-family:inherit;font-size:13px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.primary{background:var(--green);color:white}
+.primary:hover{background:#3a6455}
+.secondary{background:#f0f1ed;color:#51574f}
+.secondary:hover{background:#e6e7e3}
+.danger{background:#f9e9e7;color:var(--red)}
+.danger:hover{background:#f4dcd9}
+.small{padding:6px 11px;font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+.top h1{font-size:30px;letter-spacing:-1px;margin:5px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat,.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.stat{position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;right:-10px;top:-10px;width:70px;height:70px;border-radius:50%;background:var(--soft);opacity:.5}
+.stat strong{font-size:27px;display:block;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--muted);position:relative;z-index:1}
+.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}
+.tab{background:none;border:0;padding:12px 16px;color:var(--muted);font-weight:650;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--green);border-color:var(--green)}
+h2{font-size:19px;margin:0 0 15px;letter-spacing:-.3px}
+h3{font-size:15px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:700;color:#656960;margin-bottom:2px}
+.tablewrap{overflow:auto;margin-top:20px;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);background:#fafaf8;font-weight:700}
+tr:hover td{background:#fcfcfa}
+tr:last-child td{border-bottom:0}
+.badge{font-size:11px;border-radius:20px;padding:4px 9px;background:var(--soft);color:var(--green);font-weight:650}
+.badge.lv{background:#e8eef8;color:#3a5a8a}
+.badge.inactive{background:#f0f1ed;color:var(--muted)}
+.badge.custom{background:#fff3e0;color:#b56a1a}
+.message{padding:11px 13px;border-radius:10px;margin:12px 0;font-size:13px;background:#edf5ef;color:#35634f;animation:slideIn .25s ease}
+.message.error{background:#f9e9e7;color:var(--red)}
+.message.warn{background:#fff3e0;color:#8a5a1a}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.sectionrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.attempts{margin-top:20px;background:#fafaf8;border:1px solid var(--line);border-radius:13px;padding:16px}
+.searchbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.searchbar .field{margin:0;flex:1;min-width:180px}
+.questions-section{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.questions-section summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0;color:var(--green);list-style:none;display:flex;align-items:center;gap:8px}
+.questions-section summary::before{content:'▸';transition:.2s;display:inline-block}
+.questions-section[open] summary::before{transform:rotate(90deg)}
+.questions-section summary::-webkit-details-marker{display:none}
+.q-count{font-size:11px;background:var(--soft);color:var(--green);border-radius:20px;padding:2px 8px;font-weight:650}
+.empty-questions{text-align:center;padding:16px;background:#fafaf8;border-radius:8px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.question-card{background:#fafaf8;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.question-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.question-card-head strong{font-size:13px;color:var(--green)}
+.q-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:700;margin-right:6px}
+.add-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add-row .field{margin:0;flex:1;min-width:160px}
+.type-hint{font-size:11px;color:var(--muted);margin:-6px 0 8px;padding:6px 10px;background:#fff;border-radius:6px;border-left:3px solid var(--gold)}
+@media(max-width:650px){
+  .wrap{padding:20px 14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:last-child{grid-column:1/-1}
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .top{align-items:flex-start;flex-direction:column}
+  .top h1{font-size:24px}
+  .card{padding:16px}
+  .searchbar{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="login" class="login">
+  <div class="brand"><span class="mark">B</span>BacaKita Admin</div>
+  <h1>Selamat datang kembali.</h1>
+  <p class="muted" style="margin:0 0 22px">Masuk untuk mengelola materi dan perkembangan belajar.</p>
+  <label for="token">Token administrator</label>
+  <input id="token" class="field" type="password" placeholder="Masukkan token admin" autocomplete="off">
+  <button class="btn primary" id="auth" style="width:100%;padding:12px">Masuk ke dashboard</button>
+  <div id="loginMsg"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <header class="top">
+    <div>
+      <div class="brand"><span class="mark">B</span>BacaKita</div>
+      <h1>Dashboard admin</h1>
+      <div class="muted">Kelola pembelajaran dan pantau aktivitas pengguna.</div>
+    </div>
+    <button class="btn secondary" id="logout">Keluar</button>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><strong id="usersCount">—</strong><span>Total pengguna</span></div>
+    <div class="stat"><strong id="lessonsCount">—</strong><span>Total materi</span></div>
+    <div class="stat"><strong id="activeCount">—</strong><span>Pengguna aktif</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="users">Pengguna</button>
+    <button class="tab" data-tab="lessons">Materi belajar</button>
+  </div>
+
+  <section id="usersTab" class="card">
+    <div class="sectionrow">
+      <h2>Pengguna</h2>
+      <button class="btn secondary" id="refreshUsers">Muat ulang</button>
+    </div>
+    <div class="grid">
+      <div><label>Nama atau email</label><input id="newName" class="field" placeholder="Nama pengguna"></div>
+      <div><label>Bahasa</label>
+        <select id="newLang" class="field">
+          <option value="id-ID">Bahasa Indonesia</option>
+          <option value="ms-MY">Bahasa Melayu</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn primary" id="createUser">Tambah pengguna</button>
+    <div id="userMsg"></div>
+
+    <div class="searchbar" style="margin-top:20px">
+      <input id="userSearch" class="field" placeholder="🔍 Cari nama pengguna...">
+      <select id="userFilter" class="field" style="max-width:160px">
+        <option value="all">Semua status</option>
+        <option value="active">Aktif</option>
+        <option value="inactive">Nonaktif</option>
+      </select>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Pengguna</th><th>Bahasa</th><th>Level</th><th>Selesai</th><th>Status</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="usersTable"></tbody>
+      </table>
+    </div>
+    <div id="attempts"></div>
+  </section>
+
+  <section id="lessonsTab" class="card hidden">
+    <div class="sectionrow">
+      <h2 id="formTitle">Tambah materi</h2>
+      <button class="btn secondary" id="reset">Reset form</button>
+    </div>
+    <input id="lf_id" type="hidden">
+    <div class="grid">
+      <div><label>Bahasa</label>
+        <select id="lf_lang" class="field">
+          <option value="id-ID">Bahasa Indonesia</option>
+          <option value="ms-MY">Bahasa Melayu</option>
+        </select>
+      </div>
+      <div><label>Level pembelajaran</label>
+        <select id="lf_level" class="field">
+          <option value="1">1 · Huruf dan fonik</option>
+          <option value="2">2 · Suku kata</option>
+          <option value="3">3 · Membaca kata</option>
+          <option value="4">4 · Kalimat pendek</option>
+        </select>
+      </div>
+      <div><label>Urutan</label><input id="lf_order" class="field" type="number" min="1" value="1"></div>
+      <div><label>Jenis latihan utama (untuk soal otomatis)</label>
+        <select id="lf_type" class="field">
+          <option value="multiple_choice">Pilihan ganda</option>
+          <option value="audio_matching">Cocokkan audio</option>
+          <option value="image_matching">Cocokkan gambar</option>
+          <option value="comprehension">Pemahaman bacaan</option>
+          <option value="read_aloud">Baca lantang</option>
+          <option value="syllable_builder">Susun suku kata</option>
+          <option value="word_builder">Susun kata (huruf)</option>
+          <option value="sentence_builder">Susun kalimat</option>
+        </select>
+      </div>
+      <div class="full"><label>Judul materi</label><input id="lf_title" class="field" placeholder="Contoh: Mengenal huruf B"></div>
+      <div class="full"><label>Huruf, kata, atau kalimat</label><input id="lf_word" class="field" placeholder="Contoh: BAJU"></div>
+      <div><label>Terjemahan (opsional)</label><input id="lf_trans" class="field"></div>
+      <div><label>Teks audio / TTS</label><input id="lf_tts" class="field" placeholder="Kosongkan untuk menggunakan teks materi"></div>
+      <div><label>Status aktif</label>
+        <select id="lf_active" class="field">
+          <option value="true">Aktif</option><option value="false">Nonaktif</option>
+        </select>
+      </div>
+    </div>
+
+    <details class="questions-section" id="questionsSection">
+      <summary>Soal Latihan Custom <span class="q-count" id="qCount">0 soal</span></summary>
+      <p class="muted" style="font-size:12px;margin:6px 0 12px">
+        Biarkan kosong untuk membiarkan sistem membuat 3 soal otomatis.
+        Tambahkan soal di sini untuk kontrol penuh atas pertanyaan, petunjuk, penjelasan, dan variasi tipe latihan.
+      </p>
+      <div id="questionList"></div>
+      <div class="add-row">
+        <select id="newQType" class="field">
+          <option value="multiple_choice">+ Pilihan Ganda</option>
+          <option value="audio_matching">+ Cocokkan Audio</option>
+          <option value="image_matching">+ Cocokkan Gambar</option>
+          <option value="read_aloud">+ Baca Lantang</option>
+          <option value="syllable_builder">+ Susun Suku Kata</option>
+          <option value="word_builder">+ Susun Huruf/Kata</option>
+          <option value="sentence_builder">+ Susun Kalimat</option>
+          <option value="comprehension">+ Pemahaman Bacaan</option>
+        </select>
+        <button class="btn primary" id="addQuestion">Tambah Soal</button>
+      </div>
+    </details>
+
+    <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="saveLesson">Simpan materi</button>
+    </div>
+    <div id="lessonMsg"></div>
+
+    <div class="searchbar" style="margin-top:24px">
+      <input id="lessonSearch" class="field" placeholder="🔍 Cari judul atau kata...">
+      <select id="lessonLangFilter" class="field" style="max-width:140px">
+        <option value="all">Semua bahasa</option>
+        <option value="id-ID">Indonesia</option>
+        <option value="ms-MY">Melayu</option>
+      </select>
+      <select id="lessonLevelFilter" class="field" style="max-width:140px">
+        <option value="all">Semua level</option>
+        <option value="1">Level 1</option><option value="2">Level 2</option>
+        <option value="3">Level 3</option><option value="4">Level 4</option>
+      </select>
+      <button class="btn secondary" id="refreshLessons">Muat ulang</button>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Bahasa</th><th>Level</th><th>Urutan</th><th>Judul</th><th>Konten</th><th>Latihan</th><th>Soal</th><th>Status</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="lessonsTable"></tbody>
+      </table>
+    </div>
+  </section>
+</section>
+</main>
+
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbzEwtdXr3Hh-f92x0GpbgAMMMZSq5whEXEmk6cag_5Qq3gOvTzk5-_s1WJv8OwLsOQ/exec';
+let token=sessionStorage.getItem('bk_admin')||'', cacheUsers=[], cacheLessons=[];
+let customQuestions=[];
+const $=id=>document.getElementById(id);
+
+/* ---------- Robust API ---------- */
+async function api(action,params={}){
+  let res;
+  try{
+    res=await fetch(GAS_URL,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action,...params})
+    });
+  }catch(e){
+    throw new Error('Tidak dapat menghubungi server. Periksa koneksi internet. ('+e.message+')');
+  }
+  const text=await res.text();
+  if(!text||!text.trim()){
+    throw new Error('Respons kosong dari Apps Script. Pastikan deployment sudah "Anyone" dan URL berakhiran /exec (bukan /dev).');
+  }
+  if(text.trim().startsWith('<')){
+    throw new Error('Respons berupa HTML, bukan JSON. Penyebab: (1) "Who has access" belum "Anyone", (2) URL masih /dev, (3) belum deploy versi baru.');
+  }
+  let json;
+  try{ json=JSON.parse(text); }
+  catch(e){ throw new Error('Respons tidak valid JSON: '+text.slice(0,150)); }
+  if(!json.success) throw Error(json.error||'Permintaan gagal');
+  return json.data;
+}
+
+function msg(id,text,error=false){
+  const cls=error==='warn'?'warn':error?'error':'';
+  $(id).innerHTML=`<div class="message ${cls}">${text}</div>`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function enter(){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');loadUsers();loadLessons()}
+
+async function auth(){
+  token=$('token').value.trim();
+  if(!token)return msg('loginMsg','Token wajib diisi.',true);
+  const btn=$('auth'); btn.disabled=true; btn.textContent='Memeriksa...';
+  try{
+    await api('adminAuth',{token});
+    sessionStorage.setItem('bk_admin',token);
+    enter();
+  }catch(e){ msg('loginMsg',e.message,true); }
+  finally{ btn.disabled=false; btn.textContent='Masuk ke dashboard'; }
+}
+$('auth').onclick=auth;
+$('token').onkeydown=e=>{if(e.key==='Enter')auth()};
+$('logout').onclick=()=>{token='';sessionStorage.removeItem('bk_admin');$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('token').value='';$('loginMsg').innerHTML=''};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  $('usersTab').classList.toggle('hidden',b.dataset.tab!=='users');
+  $('lessonsTab').classList.toggle('hidden',b.dataset.tab!=='lessons');
+});
+
+/* ---------- Users ---------- */
+async function loadUsers(){
+  try{
+    cacheUsers=await api('adminGetUsers',{token});
+    $('usersCount').textContent=cacheUsers.length;
+    $('activeCount').textContent=cacheUsers.filter(x=>x.status==='active').length;
+    renderUsers();
+  }catch(e){msg('userMsg',e.message,true)}
+}
+
+function renderUsers(){
+  const q=($('userSearch').value||'').toLowerCase().trim();
+  const f=$('userFilter').value;
+  let users=cacheUsers.filter(u=>{
+    if(q&&!String(u.username).toLowerCase().includes(q))return false;
+    if(f!=='all'&&u.status!==f)return false;
+    return true;
+  });
+  if(!users.length){
+    $('usersTable').innerHTML='<tr><td colspan="6" style="text-align:center;color:#858780">Tidak ada pengguna.</td></tr>';
+    return;
+  }
+  $('usersTable').innerHTML=users.map(u=>`
+    <tr>
+      <td><b>${esc(u.username)}</b></td>
+      <td>${u.preferred_language==='ms-MY'?'🇲🇾 Melayu':'🇮🇩 Indonesia'}</td>
+      <td><span class="badge lv">Level ${u.current_level||1}</span></td>
+      <td>${u.completed_lessons||0}</td>
+      <td><span class="badge ${u.status==='active'?'':'inactive'}">${u.status==='active'?'Aktif':'Nonaktif'}</span></td>
+      <td><div class="actions">
+        <button class="btn secondary" onclick="viewAttempts('${esc(u.user_id)}','${esc(u.username)}')">Riwayat</button>
+        <button class="btn ${u.status==='active'?'danger':'primary'}" onclick="toggleUser('${esc(u.user_id)}','${u.status}')">${u.status==='active'?'Nonaktifkan':'Aktifkan'}</button>
+      </div></td>
+    </tr>`).join('');
+}
+$('userSearch').oninput=renderUsers;
+$('userFilter').onchange=renderUsers;
+$('refreshUsers').onclick=loadUsers;
+
+$('createUser').onclick=async()=>{
+  const username=$('newName').value.trim();
+  if(!username)return msg('userMsg','Nama pengguna wajib diisi.',true);
+  try{
+    await api('adminCreateUser',{token,username,language:$('newLang').value});
+    msg('userMsg','Pengguna "'+esc(username)+'" berhasil ditambahkan.');
+    $('newName').value='';
+    loadUsers();
+  }catch(e){msg('userMsg',e.message,true)}
+};
+
+async function toggleUser(user_id,status){
+  const action=status==='active'?'menonaktifkan':'mengaktifkan';
+  if(!confirm('Yakin ingin '+action+' pengguna ini?'))return;
+  try{
+    await api('adminUpdateUser',{token,user_id,status:status==='active'?'inactive':'active'});
+    loadUsers();
+  }catch(e){alert(e.message)}
+}
+
+async function viewAttempts(user_id,username){
+  $('attempts').innerHTML='<div class="attempts">⏳ Memuat riwayat…</div>';
+  try{
+    const a=await api('adminGetAttempts',{token,user_id});
+    if(!a.length){
+      $('attempts').innerHTML='<div class="attempts"><h3>Riwayat: '+esc(username)+'</h3><p class="muted">Belum ada riwayat latihan.</p></div>';
+      return;
+    }
+    $('attempts').innerHTML=`
+      <div class="attempts">
+        <h3 style="margin-bottom:12px">📝 Riwayat: ${esc(username)}</h3>
+        <div class="tablewrap" style="margin-top:0">
+          <table>
+            <thead><tr><th>Waktu</th><th>Materi</th><th>Jawaban</th><th>Skor</th><th>Status</th></tr></thead>
+            <tbody>${a.map(x=>`
+              <tr>
+                <td>${new Date(x.attempted_at).toLocaleString('id-ID')}</td>
+                <td>${esc(x.lesson_id)}</td>
+                <td>${esc(x.spoken_text||'-')}</td>
+                <td><b>${esc(x.score)}</b></td>
+                <td>${String(x.passed)==='true'?'✅ Lulus':'❌ Belum'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }catch(e){
+    $('attempts').innerHTML='<div class="message error">'+esc(e.message)+'</div>';
+  }
+}
+
+/* ============================================================
+   QUESTION BUILDER
+   ============================================================ */
+const MC_TYPES=['multiple_choice','audio_matching','image_matching'];
+const BUILDER_TYPES=['syllable_builder','word_builder','sentence_builder'];
+
+function makeDefaultQuestion(type, presetAnswer=''){
+  const upper=String(presetAnswer||'').toUpperCase();
+  const isComp=type==='comprehension';
+  const base={
+    exercise_type:type,
+    title:'',
+    hint:'',
+    explanation:'',
+    audio_text:'',
+    answer:isComp?'':upper,
+    options:isComp?[]:(upper?[upper]:[])
+  };
+  switch(type){
+    case 'multiple_choice':
+      return {...base,title:'Pilih kata yang sesuai',visual:'?'};
+    case 'audio_matching':
+      return {...base,title:'Dengarkan suara, lalu pilih',visual:'🎧'};
+    case 'image_matching':
+      return {...base,title:'Pilih kata yang sesuai gambar',visual:'?'};
+    case 'read_aloud':
+      return {...base,title:'Ucapkan dengan jelas',threshold:65};
+    case 'syllable_builder':
+      return {...base,title:'Susun suku kata',chunks:[],separator:''};
+    case 'word_builder':
+      return {...base,title:'Susun huruf menjadi kata',chunks:[],separator:''};
+    case 'sentence_builder':
+      return {...base,title:'Susun kata menjadi kalimat',chunks:[],separator:' '};
+    case 'comprehension':
+      return {...base,title:'',question:'Apa isi bacaan?',passage:'',answer:'',options:[]};
+    default:
+      return base;
+  }
+}
+
+function updateQCount(){
+  const n=customQuestions.length;
+  $('qCount').textContent=n+' soal';
+  if(n>0)$('questionsSection').open=true;
+}
+
+function renderQuestions(){
+  const list=$('questionList');
+  if(!customQuestions.length){
+    list.innerHTML='<div class="empty-questions">Belum ada soal custom.<br>Sistem akan membuat <b>3 soal otomatis</b> dengan variasi tipe.</div>';
+    updateQCount();
+    return;
+  }
+
+  list.innerHTML=customQuestions.map((q,i)=>{
+    const type=q.exercise_type||'multiple_choice';
+    const isMC=MC_TYPES.includes(type);
+    const isComp=type==='comprehension';
+    const isRead=type==='read_aloud';
+    const isBuilder=BUILDER_TYPES.includes(type);
+
+    let typeFields='';
+    if(isMC){
+      typeFields=`
+        <div><label>Visual (teks besar / emoji)</label><input class="field" data-q="${i}" data-k="visual" value="${esc(q.visual||'?')}" placeholder="? atau 👕"></div>
+        <div><label>Teks audio / TTS</label><input class="field" data-q="${i}" data-k="audio_text" value="${esc(q.audio_text||q.tts||'')}" placeholder="Kosongkan = pakai materi"></div>
+        <div><label>Jawaban benar</label><input class="field" data-q="${i}" data-k="answer" value="${esc(q.answer||'')}" placeholder="BAJU"></div>
+        <div class="full"><label>Pilihan jawaban (pisahkan dengan koma)</label><input class="field" data-q="${i}" data-k="options" value="${esc((q.options||[]).join(', '))}" placeholder="BAJU, BUKU, BOLA, MEJA"></div>
+      `;
+    }else if(isComp){
+      typeFields=`
+        <div class="full"><label>Bacaan / paragraf</label><textarea class="field" data-q="${i}" data-k="passage" placeholder="Ibu pergi ke pasar. Dia membeli ikan.">${esc(q.passage||'')}</textarea></div>
+        <div class="full"><label>Pertanyaan</label><input class="field" data-q="${i}" data-k="question" value="${esc(q.question||'')}" placeholder="Apa yang dibeli Ibu?"></div>
+        <div><label>Jawaban benar</label><input class="field" data-q="${i}" data-k="answer" value="${esc(q.answer||'')}" placeholder="Ikan"></div>
+        <div class="full"><label>Pilihan jawaban (pisahkan dengan koma)</label><input class="field" data-q="${i}" data-k="options" value="${esc((q.options||[]).join(', '))}" placeholder="Ikan, Sayur, Baju, Buku"></div>
+      `;
+    }else if(isRead){
+      typeFields=`
+        <div class="full"><label>Teks yang harus dibaca siswa</label><input class="field" data-q="${i}" data-k="answer" value="${esc(q.answer||'')}" placeholder="BAJU"></div>
+        <div><label>Teks audio / TTS</label><input class="field" data-q="${i}" data-k="audio_text" value="${esc(q.audio_text||q.tts||'')}" placeholder="Kosongkan = pakai teks target"></div>
+        <div><label>Ambang lulus (%)</label><input class="field" type="number" min="0" max="100" data-q="${i}" data-k="threshold" value="${esc(q.threshold||65)}"></div>
+      `;
+    }else if(isBuilder){
+      const defaultSep=type==='sentence_builder'?' ':'';
+      const sep=q.separator!==undefined?q.separator:defaultSep;
+      const chunkPlaceholder=type==='syllable_builder'?'BA, JU':type==='word_builder'?'B, A, J, U':'Ibu, makan, nasi.';
+      typeFields=`
+        <div class="full"><label>Jawaban benar</label><input class="field" data-q="${i}" data-k="answer" value="${esc(q.answer||'')}" placeholder="${type==='sentence_builder'?'Ibu makan nasi.':'BAJU'}"></div>
+        <div class="full"><label>Potongan (pisahkan dengan koma) — kosongkan untuk auto</label>
+          <input class="field" data-q="${i}" data-k="chunks" value="${esc((q.chunks||[]).join(', '))}" placeholder="${chunkPlaceholder}">
+          <small class="muted" style="font-size:11px;display:block;margin-top:3px">Sistem akan otomatis memecah jika kosong.</small>
+        </div>
+        <div><label>Pemisah hasil</label>
+          <select class="field" data-q="${i}" data-k="separator">
+            <option value=""${sep===''?' selected':''}>Tanpa spasi (BAJU)</option>
+            <option value=" "${sep===' '?' selected':''}>Dengan spasi (Ibu makan)</option>
+          </select>
+        </div>
+        <div><label>Teks audio / TTS</label><input class="field" data-q="${i}" data-k="audio_text" value="${esc(q.audio_text||q.tts||'')}"></div>
+      `;
+    }
+
+    const typeHint=isComp
+      ?'Tipe pemahaman menampilkan bacaan di atas pertanyaan.'
+      :isRead
+        ?'Siswa akan diminta mengucapkan teks target. Skor dihitung dari kemiripan ucapan.'
+        :isBuilder
+          ?'Potongan akan diacak dan siswa menyusunnya. Kosongkan potongan untuk auto-generate.'
+          :'';
+
+    return `
+      <div class="question-card">
+        <div class="question-card-head">
+          <div><span class="q-num">${i+1}</span><strong>Soal ${i+1}</strong></div>
+          <div class="actions">
+            <button class="btn secondary small" data-move="${i}" data-dir="-1" ${i===0?'disabled':''} title="Pindah ke atas">↑</button>
+            <button class="btn secondary small" data-move="${i}" data-dir="1" ${i===customQuestions.length-1?'disabled':''} title="Pindah ke bawah">↓</button>
+            <button class="btn secondary small" data-dupe="${i}" title="Duplikat">⧉</button>
+            <button class="btn danger small" data-remove="${i}" title="Hapus">✕</button>
+          </div>
+        </div>
+        ${typeHint?`<div class="type-hint">💡 ${typeHint}</div>`:''}
+        <div class="grid">
+          <div class="full"><label>Tipe latihan</label>
+            <select class="field" data-q="${i}" data-k="exercise_type">
+              <option value="multiple_choice"${type==='multiple_choice'?' selected':''}>Pilihan Ganda</option>
+              <option value="audio_matching"${type==='audio_matching'?' selected':''}>Cocokkan Audio</option>
+              <option value="image_matching"${type==='image_matching'?' selected':''}>Cocokkan Gambar</option>
+              <option value="read_aloud"${type==='read_aloud'?' selected':''}>Baca Lantang</option>
+              <option value="syllable_builder"${type==='syllable_builder'?' selected':''}>Susun Suku Kata</option>
+              <option value="word_builder"${type==='word_builder'?' selected':''}>Susun Huruf/Kata</option>
+              <option value="sentence_builder"${type==='sentence_builder'?' selected':''}>Susun Kalimat</option>
+              <option value="comprehension"${type==='comprehension'?' selected':''}>Pemahaman Bacaan</option>
+            </select>
+          </div>
+          <div><label>Judul soal (prompt)</label><input class="field" data-q="${i}" data-k="title" value="${esc(q.title||'')}" placeholder="${isComp?'Kosongkan — pakai pertanyaan':'Pilih kata yang sesuai'}"></div>
+          <div><label>Petunjuk (opsional)</label><input class="field" data-q="${i}" data-k="hint" value="${esc(q.hint||'')}" placeholder="Dengarkan baik-baik"></div>
+          <div class="full"><label>Penjelasan setelah menjawab (opsional)</label><input class="field" data-q="${i}" data-k="explanation" value="${esc(q.explanation||'')}" placeholder="BAJU adalah pakaian yang kita pakai."></div>
+          ${typeFields}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Wire input/change events
+  list.querySelectorAll('[data-q]').forEach(el=>{
+    const handler=()=>{
+      const i=+el.dataset.q, k=el.dataset.k;
+      if(k==='options'){
+        customQuestions[i].options=el.value.split(',').map(s=>s.trim()).filter(Boolean);
+      }else if(k==='chunks'){
+        customQuestions[i].chunks=el.value.split(',').map(s=>s.trim()).filter(Boolean);
+      }else if(k==='threshold'){
+        customQuestions[i].threshold=+el.value||65;
+      }else if(k==='exercise_type'){
+        const prevAnswer=customQuestions[i].answer;
+        const prevTitle=customQuestions[i].title;
+        const isNewComp=el.value==='comprehension';
+        customQuestions[i]=makeDefaultQuestion(el.value, isNewComp?'':prevAnswer);
+        if(prevTitle&&!customQuestions[i].title)customQuestions[i].title=prevTitle;
+        renderQuestions();
+        return;
+      }else{
+        customQuestions[i][k]=el.value;
+      }
+    };
+    el.oninput=handler;
+    if(el.tagName==='SELECT')el.onchange=handler;
+  });
+
+  // Wire action buttons
+  list.querySelectorAll('[data-remove]').forEach(el=>{
+    el.onclick=()=>{customQuestions.splice(+el.dataset.remove,1);renderQuestions()};
+  });
+  list.querySelectorAll('[data-dupe]').forEach(el=>{
+    el.onclick=()=>{
+      const i=+el.dataset.dupe;
+      const copy=JSON.parse(JSON.stringify(customQuestions[i]));
+      customQuestions.splice(i+1,0,copy);
+      renderQuestions();
+    };
+  });
+  list.querySelectorAll('[data-move]').forEach(el=>{
+    el.onclick=()=>{
+      const i=+el.dataset.move, dir=+el.dataset.dir, target=i+dir;
+      if(target<0||target>=customQuestions.length)return;
+      [customQuestions[i],customQuestions[target]]=[customQuestions[target],customQuestions[i]];
+      renderQuestions();
+    };
+  });
+
+  updateQCount();
+}
+
+$('addQuestion').onclick=()=>{
+  const type=$('newQType').value;
+  const word=($('lf_word').value||'').trim();
+  customQuestions.push(makeDefaultQuestion(type, word));
+  renderQuestions();
+};
+
+function validateQuestions(){
+  const issues=[];
+  customQuestions.forEach((q,i)=>{
+    const t=q.exercise_type;
+    if(t==='comprehension'){
+      if(!q.passage)issues.push(`Soal ${i+1}: bacaan kosong`);
+      if(!q.question)issues.push(`Soal ${i+1}: pertanyaan kosong`);
+      if(!q.answer)issues.push(`Soal ${i+1}: jawaban kosong`);
+      if(!q.options||q.options.length<2)issues.push(`Soal ${i+1}: minimal 2 pilihan`);
+    }else if(MC_TYPES.includes(t)){
+      if(!q.answer)issues.push(`Soal ${i+1}: jawaban kosong`);
+      if(!q.options||q.options.length<2)issues.push(`Soal ${i+1}: minimal 2 pilihan`);
+    }else{
+      if(!q.answer)issues.push(`Soal ${i+1}: jawaban kosong`);
+    }
+  });
+  return issues;
+}
+
+function normalizeQuestions(){
+  customQuestions.forEach(q=>{
+    const t=q.exercise_type;
+    if(!q.options)q.options=[];
+    if(MC_TYPES.includes(t)||t==='comprehension'){
+      if(q.answer&&q.options.length&&!q.options.map(o=>String(o).toUpperCase()).includes(String(q.answer).toUpperCase())){
+        q.options=[q.answer,...q.options];
+      }
+      q.options=q.options.map(o=>String(o).trim()).filter(Boolean);
+    }
+    if(BUILDER_TYPES.includes(t)&&q.chunks){
+      q.chunks=q.chunks.map(c=>String(c).trim()).filter(Boolean);
+    }
+  });
+}
+
+/* ---------- Lessons ---------- */
+async function loadLessons(){
+  try{
+    cacheLessons=await api('adminGetLessons',{token});
+    $('lessonsCount').textContent=cacheLessons.length;
+    renderLessons();
+  }catch(e){msg('lessonMsg',e.message,true)}
+}
+
+function countQuestions(l){
+  if(l.questions_json){
+    try{
+      const arr=typeof l.questions_json==='string'?JSON.parse(l.questions_json):l.questions_json;
+      if(Array.isArray(arr)&&arr.length)return {custom:true,count:arr.length};
+    }catch(e){}
+  }
+  return {custom:false,count:3};
+}
+
+function renderLessons(){
+  const q=($('lessonSearch').value||'').toLowerCase().trim();
+  const lang=$('lessonLangFilter').value;
+  const lvl=$('lessonLevelFilter').value;
+  let ls=cacheLessons.filter(l=>{
+    if(q&&!(String(l.title).toLowerCase().includes(q)||String(l.word_or_sentence).toLowerCase().includes(q)))return false;
+    if(lang!=='all'&&l.language!==lang)return false;
+    if(lvl!=='all'&&String(l.level)!==lvl)return false;
+    return true;
+  });
+  if(!ls.length){
+    $('lessonsTable').innerHTML='<tr><td colspan="10" style="text-align:center;color:#858780">Tidak ada materi.</td></tr>';
+    return;
+  }
+  $('lessonsTable').innerHTML=ls.map(l=>{
+    const qc=countQuestions(l);
+    const qLabel=qc.custom?`<span class="badge custom">Custom (${qc.count})</span>`:`<span class="badge">Auto (${qc.count})</span>`;
+    return `
+    <tr>
+      <td style="font-size:11px;color:#858780">${esc(l.lesson_id)}</td>
+      <td>${l.language==='ms-MY'?'🇲🇾 MS':'🇮🇩 ID'}</td>
+      <td>${l.level}</td>
+      <td>${l.order_in_level}</td>
+      <td>${esc(l.title)}</td>
+      <td><b>${esc(l.word_or_sentence)}</b></td>
+      <td><span class="badge">${esc(l.exercise_type||'multiple_choice')}</span></td>
+      <td>${qLabel}</td>
+      <td><span class="badge ${String(l.is_active)==='true'?'':'inactive'}">${String(l.is_active)==='true'?'Aktif':'Nonaktif'}</span></td>
+      <td><button class="btn secondary small" onclick="editLesson('${esc(l.lesson_id)}')">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+$('lessonSearch').oninput=renderLessons;
+$('lessonLangFilter').onchange=renderLessons;
+$('lessonLevelFilter').onchange=renderLessons;
+$('refreshLessons').onclick=loadLessons;
+
+function resetForm(){
+  ['lf_id','lf_title','lf_word','lf_trans','lf_tts'].forEach(id=>$(id).value='');
+  $('lf_level').value='1'; $('lf_order').value='1';
+  $('lf_type').value='multiple_choice'; $('lf_active').value='true';
+  $('formTitle').textContent='Tambah materi';
+  $('lessonMsg').innerHTML='';
+  customQuestions=[];
+  renderQuestions();
+  $('questionsSection').open=false;
+}
+$('reset').onclick=resetForm;
+
+function editLesson(id){
+  const l=cacheLessons.find(x=>x.lesson_id===id);
+  if(!l)return;
+  $('lf_id').value=l.lesson_id;
+  $('lf_lang').value=l.language;
+  $('lf_level').value=l.level;
+  $('lf_order').value=l.order_in_level;
+  $('lf_type').value=l.exercise_type||'multiple_choice';
+  $('lf_title').value=l.title;
+  $('lf_word').value=l.word_or_sentence;
+  $('lf_trans').value=l.translation||'';
+  $('lf_tts').value=l.tts_text||'';
+  $('lf_active').value=String(l.is_active)==='true'?'true':'false';
+  $('formTitle').textContent='Edit materi · '+id;
+  try{
+    customQuestions=l.questions_json?JSON.parse(l.questions_json):[];
+    if(!Array.isArray(customQuestions))customQuestions=[];
+  }catch(e){ customQuestions=[]; }
+  renderQuestions();
+  if(customQuestions.length)$('questionsSection').open=true;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('saveLesson').onclick=async()=>{
+  normalizeQuestions();
+  const p={
+    token,
+    lesson_id:$('lf_id').value.trim()||null,
+    language:$('lf_lang').value,
+    level:+$('lf_level').value,
+    order_in_level:+$('lf_order').value,
+    title:$('lf_title').value.trim(),
+    word_or_sentence:$('lf_word').value.trim(),
+    translation:$('lf_trans').value.trim(),
+    tts_text:$('lf_tts').value.trim(),
+    exercise_type:$('lf_type').value,
+    is_active:$('lf_active').value==='true',
+    questions_json:customQuestions.length?JSON.stringify(customQuestions):''
+  };
+  if(!p.title||!p.word_or_sentence)return msg('lessonMsg','Judul dan konten materi wajib diisi.',true);
+
+  const issues=validateQuestions();
+  try{
+    const r=await api('adminSaveLesson',p);
+    const qInfo=customQuestions.length?customQuestions.length+' soal custom':'3 soal otomatis';
+    if(issues.length){
+      msg('lessonMsg','⚠️ Materi disimpan ('+qInfo+') tapi ada catatan: '+issues.join('; '),'warn');
+    }else{
+      msg('lessonMsg','✓ Materi berhasil disimpan ('+qInfo+'): '+esc(r.lesson_id));
+    }
+    resetForm();
+    loadLessons();
+  }catch(e){msg('lessonMsg',e.message,true)}
+};
+
+/* ---------- Init ---------- */
+(async()=>{
+  if(token){
+    try{ await api('adminAuth',{token}); enter(); }
+    catch(e){ sessionStorage.removeItem('bk_admin'); token=''; }
+  }
+})();
+</script>
+</body>
+</html>
